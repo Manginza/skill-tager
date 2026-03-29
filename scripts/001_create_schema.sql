@@ -9,6 +9,11 @@ CREATE TABLE IF NOT EXISTS public.profiles (
 
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "profiles_select_own" ON public.profiles;
+DROP POLICY IF EXISTS "profiles_insert_own" ON public.profiles;
+DROP POLICY IF EXISTS "profiles_update_own" ON public.profiles;
+DROP POLICY IF EXISTS "profiles_delete_own" ON public.profiles;
+
 CREATE POLICY "profiles_select_own" ON public.profiles FOR SELECT USING (auth.uid() = id);
 CREATE POLICY "profiles_insert_own" ON public.profiles FOR INSERT WITH CHECK (auth.uid() = id);
 CREATE POLICY "profiles_update_own" ON public.profiles FOR UPDATE USING (auth.uid() = id);
@@ -25,6 +30,11 @@ CREATE TABLE IF NOT EXISTS public.categories (
 );
 
 ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "categories_select_own" ON public.categories;
+DROP POLICY IF EXISTS "categories_insert_own" ON public.categories;
+DROP POLICY IF EXISTS "categories_update_own" ON public.categories;
+DROP POLICY IF EXISTS "categories_delete_own" ON public.categories;
 
 CREATE POLICY "categories_select_own" ON public.categories FOR SELECT USING (auth.uid() = user_id);
 CREATE POLICY "categories_insert_own" ON public.categories FOR INSERT WITH CHECK (auth.uid() = user_id);
@@ -45,6 +55,11 @@ CREATE TABLE IF NOT EXISTS public.skills (
 
 ALTER TABLE public.skills ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "skills_select_own" ON public.skills;
+DROP POLICY IF EXISTS "skills_insert_own" ON public.skills;
+DROP POLICY IF EXISTS "skills_update_own" ON public.skills;
+DROP POLICY IF EXISTS "skills_delete_own" ON public.skills;
+
 CREATE POLICY "skills_select_own" ON public.skills FOR SELECT USING (auth.uid() = user_id);
 CREATE POLICY "skills_insert_own" ON public.skills FOR INSERT WITH CHECK (auth.uid() = user_id);
 CREATE POLICY "skills_update_own" ON public.skills FOR UPDATE USING (auth.uid() = user_id);
@@ -63,6 +78,11 @@ CREATE TABLE IF NOT EXISTS public.skill_logs (
 
 ALTER TABLE public.skill_logs ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "skill_logs_select_own" ON public.skill_logs;
+DROP POLICY IF EXISTS "skill_logs_insert_own" ON public.skill_logs;
+DROP POLICY IF EXISTS "skill_logs_update_own" ON public.skill_logs;
+DROP POLICY IF EXISTS "skill_logs_delete_own" ON public.skill_logs;
+
 CREATE POLICY "skill_logs_select_own" ON public.skill_logs FOR SELECT USING (auth.uid() = user_id);
 CREATE POLICY "skill_logs_insert_own" ON public.skill_logs FOR INSERT WITH CHECK (auth.uid() = user_id);
 CREATE POLICY "skill_logs_update_own" ON public.skill_logs FOR UPDATE USING (auth.uid() = user_id);
@@ -75,15 +95,20 @@ CREATE TABLE IF NOT EXISTS public.goals (
   skill_id UUID REFERENCES public.skills(id) ON DELETE CASCADE,
   title TEXT NOT NULL,
   description TEXT,
-  target_type TEXT NOT NULL DEFAULT 'daily', -- 'daily', 'weekly', 'monthly'
-  target_value INTEGER NOT NULL DEFAULT 1, -- e.g., 30 minutes or 5 sessions
-  target_unit TEXT NOT NULL DEFAULT 'minutes', -- 'minutes', 'sessions'
+  target_type TEXT NOT NULL DEFAULT 'daily',
+  target_value INTEGER NOT NULL DEFAULT 1,
+  target_unit TEXT NOT NULL DEFAULT 'minutes',
   is_active BOOLEAN DEFAULT TRUE,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 ALTER TABLE public.goals ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "goals_select_own" ON public.goals;
+DROP POLICY IF EXISTS "goals_insert_own" ON public.goals;
+DROP POLICY IF EXISTS "goals_update_own" ON public.goals;
+DROP POLICY IF EXISTS "goals_delete_own" ON public.goals;
 
 CREATE POLICY "goals_select_own" ON public.goals FOR SELECT USING (auth.uid() = user_id);
 CREATE POLICY "goals_insert_own" ON public.goals FOR INSERT WITH CHECK (auth.uid() = user_id);
@@ -114,11 +139,3 @@ CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW
   EXECUTE FUNCTION public.handle_new_user();
-
--- Create indexes for performance
-CREATE INDEX IF NOT EXISTS idx_skill_logs_user_date ON public.skill_logs(user_id, logged_at);
-CREATE INDEX IF NOT EXISTS idx_skill_logs_skill ON public.skill_logs(skill_id);
-CREATE INDEX IF NOT EXISTS idx_skills_user ON public.skills(user_id);
-CREATE INDEX IF NOT EXISTS idx_skills_category ON public.skills(category_id);
-CREATE INDEX IF NOT EXISTS idx_goals_user ON public.goals(user_id);
-CREATE INDEX IF NOT EXISTS idx_categories_user ON public.categories(user_id);
